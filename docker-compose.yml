@@ -1,0 +1,42 @@
+services:
+
+  postgres:
+    image: postgres
+    container_name: u086_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cloudlab
+    ports:
+      - "5432:5432"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: u086_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  auth-service:
+    build: ./auth-service
+    container_name: u086_auth
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+
+  event-service:
+    build: ./event-service
+    container_name: u086_event
+    ports:
+      - "3001:3001"
+    depends_on:
+      - rabbitmq
+
+  notification-service:
+    build: ./notification-service
+    container_name: u086_notification
+    volumes:
+      - ./logs:/logs
+    depends_on:
+      - rabbitmq
